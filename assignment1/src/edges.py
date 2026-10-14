@@ -1,37 +1,22 @@
-from pathlib import Path
-
 import numpy as np
 import matplotlib.pyplot as plt
-from PIL import Image
-
 from conv import conv2d
-
-# ---------------------------------------------------------------- paths
-SRC_DIR = Path(__file__).resolve().parent            # .../assignment1/src
-ROOT = SRC_DIR.parent                                 # .../assignment1
-IMG_PATH = ROOT / "starter" / "images" / "part1_filters" / "facade.png"
-OUT_DIR = ROOT / "images" / "part1"
-OUT_DIR.mkdir(parents=True, exist_ok=True)
-
-
-def load_gray(path):
-    """Load an image as a 2D float array with values in [0, 1]."""
-    img = Image.open(path).convert("L")     # makes it grayscale           # "L" = 8-bit grayscale
-    return np.asarray(img, dtype=np.float64) / 255.0  # The PNG stores integers 0–255. Dividing by 255.0 gives floats in 0–1
-
-Dx = np.array([[1.0, 0.0, -1.0]])                     # shape (1, 3)
-Dy = Dx.T                                             # shape (3, 1)
+from dog_filter import dog_edges
 
 
 def derivatives(img):
     """Return (dI/dx, dI/dy) using the finite-difference kernels."""
-    ix = conv2d(img, Dx)                              # zero padding (default)
+    Dx = np.array([[1.0, 0.0, -1.0]]) # shape (1, 3)
+    Dy = Dx.T                         # shape (3, 1)
+
+    ix = conv2d(img, Dx)                              
     iy = conv2d(img, Dy)
     return ix, iy
 
 
 def gradient_magnitude(ix, iy):
     return np.sqrt(ix ** 2 + iy ** 2)
+
 
 def binarize(mag, thresh):
     """1.0 where the gradient magnitude is above thresh, else 0.0."""
@@ -79,10 +64,25 @@ def save_corner(edges, path, size=60):
 
 
 
-# ---------------------------------------------------------------- main
 if __name__ == "__main__":
-    THRESH = 0.15                                     # <- tune with the sweep
 
+    # ---------------------------------------------------------------- paths
+    from pathlib import Path
+    from PIL import Image
+
+
+    SRC_DIR = Path(__file__).resolve().parent            # .../assignment1/src
+    ROOT = SRC_DIR.parent                                 # .../assignment1
+    IMG_PATH = ROOT / "starter" / "images" / "part1_filters" / "facade.png"
+    OUT_DIR = ROOT / "images" / "part1"
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+
+    def load_gray(path):
+        """Load an image as a 2D float array with values in [0, 1]."""
+        img = Image.open(path).convert("L")     # makes it grayscale           # "L" = 8-bit grayscale
+        return np.asarray(img, dtype=np.float64) / 255.0  # The PNG stores integers 0–255. Dividing by 255.0 gives floats in 0–1
+
+    
     img = load_gray(IMG_PATH)
     print("image:", img.shape, "min/max:", img.min(), img.max())
 
@@ -95,6 +95,7 @@ if __name__ == "__main__":
 
     threshold_sweep(mag, [0.1, 0.15, 0.2, 0.25], OUT_DIR / "1_2_threshold_sweep.png")
 
+    THRESH = 0.15                                     # <- tune with the sweep
     edges = binarize(mag, THRESH)
     save_four_maps(ix, iy, mag, edges, OUT_DIR / "1_2_four_maps.png")
     save_corner(edges, OUT_DIR / "1_2_corner.png")
