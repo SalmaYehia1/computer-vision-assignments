@@ -1,3 +1,4 @@
+import matplotlib.pyplot as plt   
 import numpy as np
 from conv import conv2d
 from edges import gradient_magnitude, binarize, derivatives
@@ -35,18 +36,24 @@ def dog_edges(image, sigma, thresh, pad_mode="zeros"):
     return dog_x, dog_y, dx, dy, magnitude, edges
 
 
-
-if __name__ == "__main__":
-    from starter.code.utils import *
-    from edges import to_display
-
-    img = r"asgmts\assignment1\starter\images\part1_filters\cameraman.png"
-    gray = load_image(img, gray=True)
-    dog_x, dog_y, dx, dy, magnitude, edges = dog_edges(gray, sigma=1.0, thresh=0.10)
-
-    titles = ["DoG filter (x)", "DoG filter (y)","dI/dx", "dI/dy", "Gradient magnitude", "Edges"]
-    show(to_display(dog_x), to_display(dog_y), to_display(dx), to_display(dy), magnitude / magnitude.max(), edges,
-         titles=titles, size=4)
+def dog_sweep(image, sigmas, thresholds, path=None, pad_mode="zeros"):
+    """Grid of DoG edge maps: one row per sigma, one column per threshold."""
+    fig, axes = plt.subplots(len(sigmas), len(thresholds), squeeze=False,
+                             figsize=(3.5 * len(thresholds), 3.5 * len(sigmas)))
+    for i, s in enumerate(sigmas):
+        # the magnitude does not depend on the threshold: compute it once per sigma
+        magnitude = dog_edges(image, s, 0.0, pad_mode)[4]
+        for j, t in enumerate(thresholds):
+            ax = axes[i, j]
+            ax.imshow(binarize(magnitude, t), cmap="gray", vmin=0, vmax=1)
+            ax.set_title(f"sigma={s}, thresh={t}")
+            ax.axis("off")
+    fig.tight_layout()
+    if path is not None:      
+        fig.savefig(path, dpi=120)
+        plt.close(fig)
+    else:                     
+        plt.show()
 
 
 
