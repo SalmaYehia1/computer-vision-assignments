@@ -1,8 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from conv import conv2d
-from dog_filter import dog_edges
-
 
 def derivatives(img):
     """Return (dI/dx, dI/dy) using the finite-difference kernels."""
