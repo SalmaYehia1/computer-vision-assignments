@@ -5,6 +5,7 @@ from padding import pad_image
 def conv2d_loop(img, kernel, pad_mode="zeros"):
   
     img = np.asarray(img, dtype=np.float64)
+    
     kernel = np.asarray(kernel, dtype=np.float64)
     H, W = img.shape
     kh, kw = kernel.shape
