@@ -1,4 +1,19 @@
+# Virtual environments
+.venv/
 venv/
+env/
+
+# Python bytecode and caches
 __pycache__/
+*.py[cod]
+*$py.class
+
+# Jupyter Notebook checkpoints
 .ipynb_checkpoints/
-*.zip
+
+# Generated figures / outputs
+figures/
+
+# OS and Editor files
+.DS_Store
+.vscode/
