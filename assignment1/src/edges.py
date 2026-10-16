@@ -89,7 +89,7 @@ if __name__ == "__main__":
 
     threshold_sweep(mag, [0.1, 0.15, 0.2, 0.25], OUT_DIR / "1_2_threshold_sweep.png")
 
-    THRESH = 0.15                                     # <- tune with the sweep
+    THRESH = 0.23                                     # <- tune with the sweep
     edges = binarize(mag, THRESH)
     save_four_maps(ix, iy, mag, edges, OUT_DIR / "1_2_four_maps.png")
     save_corner(edges, OUT_DIR / "1_2_corner.png")
