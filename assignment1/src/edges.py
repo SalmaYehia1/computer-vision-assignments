@@ -1,14 +1,17 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from conv import conv2d
 
-def derivatives(img):
+from conv import conv2d
+from display import to_display
+
+
+def derivatives(img, pad_mode="zeros"):
     """Return (dI/dx, dI/dy) using the finite-difference kernels."""
     Dx = np.array([[1.0, 0.0, -1.0]]) # shape (1, 3)
     Dy = Dx.T                         # shape (3, 1)
 
-    ix = conv2d(img, Dx)                              
-    iy = conv2d(img, Dy)
+    ix = conv2d(img, Dx, pad_mode=pad_mode)                              
+    iy = conv2d(img, Dy, pad_mode=pad_mode)
     return ix, iy
 
 
@@ -22,13 +25,6 @@ def binarize(mag, thresh):
 
 
 # ---------------------------------------------------------------- display
-def to_display(d):
-    """Signed array -> [0, 1] with zero shown as mid-gray."""
-    m = np.abs(d).max()
-    if m == 0:
-        return np.full_like(d, 0.5)
-    return 0.5 + 0.5 * d / m
-
 
 def save_four_maps(ix, iy, mag, edges, path, title_suffix=""):
     maps = [to_display(ix), to_display(iy), mag / mag.max(), edges]
