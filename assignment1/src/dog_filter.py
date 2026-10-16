@@ -23,12 +23,19 @@ def dog_filters(sigma):
     return derivatives(gauss) 
 
 
-def dog_edges(image, sigma, thresh, pad_mode="zeros"):
+def dog_gradient(image, sigma, pad_mode="zeros"):
+    """Smoothed derivatives (dx, dy) of the image: blur and derivative in one kernel."""
     # blur and derivative in one kernel
     dog_x, dog_y = dog_filters(sigma)
 
     dx = conv2d(image, dog_x, pad_mode=pad_mode) # Vertical edges
     dy = conv2d(image, dog_y, pad_mode=pad_mode) # Horizontal edges
+    return dx, dy
+
+
+def dog_edges(image, sigma, thresh, pad_mode="zeros"):
+    dog_x, dog_y = dog_filters(sigma)
+    dx, dy = dog_gradient(image, sigma, pad_mode)
 
     magnitude = gradient_magnitude(dx, dy)
     edges = binarize(magnitude, thresh)
