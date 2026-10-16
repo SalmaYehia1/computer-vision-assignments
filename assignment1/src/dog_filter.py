@@ -56,11 +56,11 @@ def dog_sweep(image, sigmas, thresholds, path=None, pad_mode="zeros"):
             ax.set_title(f"sigma={s}, thresh={t}")
             ax.axis("off")
     fig.tight_layout()
+
+    plt.show()
     if path is not None:      
         fig.savefig(path, dpi=120)
         plt.close(fig)
-    else:                     
-        plt.show()
 
 
 

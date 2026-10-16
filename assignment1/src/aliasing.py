@@ -46,13 +46,14 @@ def shrink_sweep(img, sigmas, factor=4, ncols=3, path=None, out_dir=None,
     ncols = min(ncols, len(panels))
     nrows = -(-len(panels) // ncols)          # ceil
     title_px = 30
-    W, H = ncols * w, nrows * (h + title_px)
+    gap_px = 10
+    W, H = ncols * w + (ncols - 1) * gap_px, nrows * (h + title_px)
     fig = plt.figure(figsize=(W / dpi, H / dpi), dpi=dpi)
 
     for k, (title, im) in enumerate(panels):
         r, c = divmod(k, ncols)
         # axes of exactly w x h pixels, just below its title strip
-        ax = fig.add_axes([c * w / W, (H - (r + 1) * (h + title_px)) / H, w / W, h / H])
+        ax = fig.add_axes([(c * (w + gap_px)) / W, (H - (r + 1) * (h + title_px)) / H, w / W, h / H])
         if im.ndim == 2:
             ax.imshow(im, cmap="gray", vmin=0, vmax=1, interpolation="nearest")
         else:
@@ -60,8 +61,7 @@ def shrink_sweep(img, sigmas, factor=4, ncols=3, path=None, out_dir=None,
         ax.set_title(title, fontsize=9)
         ax.axis("off")
 
-    if path is not None:      # script use: save to file
+    plt.show()
+    if path is not None:      #save to file
         fig.savefig(path, dpi=dpi)
         plt.close(fig)
-    else:                     # notebook use: show inline
-        plt.show()

@@ -75,11 +75,11 @@ def show_row(images, titles, size=4, path=None):
         ax.set_title(title, fontsize=9)
         ax.axis("off")
     fig.tight_layout()
+
+    plt.show()
     if path is not None:
         fig.savefig(path, dpi=150)
         plt.close(fig)
-    else:
-        plt.show()
 
 
 def show_carving(img, energy, seams, carved, vertical=True, color=(1.0, 0.0, 0.0),
