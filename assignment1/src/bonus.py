@@ -6,8 +6,11 @@ from display import seam_mask, show_row
 from energy import energy_gradient
 from seams import cumulative_energy, find_seam, remove_seam, seam_carve
 
-BIG_NEGATIVE = -1e6          # energy given to masked pixels: the cheapest seam passes through them
 
+# we want the seam to go through the object, not around it. So we trick the algorithm:
+# give the masked pixels an energy so low that the cheapest
+# seam is always the one that passes through them.
+BIG_NEGATIVE = -1e6
 
 class Removal(NamedTuple):
     image: np.ndarray        # the photo without the object, k pixels narrower
@@ -51,13 +54,13 @@ def ellipse_mask(shape, center, axes, angle=0.0):
 
 # A mask is a grid of True/False, the same size as the photo
 # True means “this pixel belongs to the object”, False means “this pixel doesn’t”
-def polygon_mask(shape, points):
-    """Boolean (H, W) mask: a filled polygon. points = [(x, y), ...]."""
-    import cv2
-    m = np.zeros(shape[:2], dtype=np.uint8)
-    ## Draw the filled polygon into m using the value 1
-    cv2.fillPoly(m, [np.asarray(points, dtype=np.int32)], 1)
-    return m.astype(bool)
+# def polygon_mask(shape, points):
+#     """Boolean (H, W) mask: a filled polygon. points = [(x, y), ...]."""
+#     import cv2
+#     m = np.zeros(shape[:2], dtype=np.uint8)
+#     ## Draw the filled polygon into m using the value 1
+#     cv2.fillPoly(m, [np.asarray(points, dtype=np.int32)], 1)
+#     return m.astype(bool)
 
 
 def paint(img, mask, color=(1.0, 0.0, 0.0)):
@@ -81,7 +84,9 @@ def remove_object(img, mask, energy_fn=energy_gradient):
         raise ValueError(f"mask {mask.shape} must have the photo's size {img.shape[:2]}")
 
     H, W = img.shape[:2]
-    cols = np.tile(np.arange(W), (H, 1))          # original column of every remaining pixel
+    # cols is a grid the same size as the photo where
+    # each pixel stores its own original column.
+    cols = np.tile(np.arange(W), (H, 1))
     rows = np.arange(H)
     seams = []
 
@@ -90,8 +95,10 @@ def remove_object(img, mask, energy_fn=energy_gradient):
             raise ValueError("the mask covers too much of the photo")
         energy = np.array(energy_fn(img), dtype=np.float64)   # float64 copy
         energy[mask] = BIG_NEGATIVE
+
+        # build the cumulative table and trace the cheapest seam. seam is a list of one column per row.
         seam = find_seam(cumulative_energy(energy))
-        seams.append(cols[rows, seam])
+        seams.append(cols[rows, seam]) # the original column of that seam pixel. We save it.
         img = remove_seam(img, seam)
         mask = remove_seam(mask, seam)
         cols = remove_seam(cols, seam)
@@ -135,7 +142,7 @@ def insert_seams(img, seams):
 def grow_back(reduced, k, energy_fn=energy_gradient):
     """Find k seams on a COPY of the reduced photo, then insert them into the photo itself."""
     found = seam_carve(reduced.copy(), k, energy_fn)            # copy is only used to find the seams
-    return insert_seams(reduced, found.seams)
+    return insert_seams(reduced, found.seams) # found.seams -> Where each of the k seams sits in reduce
 
 
 # ---------------------------------------------------------------- whole bonus
