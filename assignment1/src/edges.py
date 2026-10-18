@@ -7,11 +7,11 @@ from display import to_display
 
 def derivatives(img, pad_mode="zeros"):
     """Return (dI/dx, dI/dy) using the finite-difference kernels."""
-    Dx = np.array([[1.0, 0.0, -1.0]]) # shape (1, 3)
+    Dx = np.array([[1.0, 0.0, -1.0]]) # shape (1, 3) 
     Dy = Dx.T                         # shape (3, 1)
 
-    ix = conv2d(img, Dx, pad_mode=pad_mode)                              
-    iy = conv2d(img, Dy, pad_mode=pad_mode)
+    ix = conv2d(img, Dx, pad_mode=pad_mode)   #detects vertical edges                           
+    iy = conv2d(img, Dy, pad_mode=pad_mode)   #detects horizontal edges
     return ix, iy
 
 
