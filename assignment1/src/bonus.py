@@ -49,11 +49,13 @@ def ellipse_mask(shape, center, axes, angle=0.0):
                 (int(round(axes[0])), int(round(axes[1]))), angle, 0, 360, 1, -1)
     return m.astype(bool)
 
-
+# A mask is a grid of True/False, the same size as the photo
+# True means “this pixel belongs to the object”, False means “this pixel doesn’t”
 def polygon_mask(shape, points):
     """Boolean (H, W) mask: a filled polygon. points = [(x, y), ...]."""
     import cv2
     m = np.zeros(shape[:2], dtype=np.uint8)
+    ## Draw the filled polygon into m using the value 1
     cv2.fillPoly(m, [np.asarray(points, dtype=np.int32)], 1)
     return m.astype(bool)
 
