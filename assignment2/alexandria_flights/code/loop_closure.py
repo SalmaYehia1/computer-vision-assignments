@@ -29,7 +29,15 @@ def revisits(F, every=3, gap=30, min_inliers=40):
         # Try every keyframe i at least `gap` frames before j: estimate(F[i], F[j], 'similarity').
         # Accept the pair when estimate() returns a transform with at least min_inliers inliers, and keep in
         # `best` the accepted (i, j, H, n_inliers) with the most inliers.
-        raise NotImplementedError('TODO 4.1 in loop_closure.py, revisits(): the best partner of keyframe j')
+        
+        for i in keyframes:
+            if j - i < gap:                                 # keyframes are in order: all later i are even closer to j
+                break
+            H, n, _ = estimate(F[i], F[j], 'similarity')    # H takes frame i to frame j
+            if H is not None and n >= min_inliers:          # accepted pair
+                if best is None or n > best[3]:             # keep the partner with the most inliers
+                    best = (i, j, H, n)
+
         # ------------------------------------------------------------ end TODO -----
         if best is not None:
             found.append(best)
