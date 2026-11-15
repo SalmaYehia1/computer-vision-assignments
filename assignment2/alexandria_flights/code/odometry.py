@@ -25,10 +25,25 @@ def chain(F, model='similarity', min_inliers=15):
     last = np.eye(3)                                    # the motion of the last step that was not lost
     for k in range(1, len(F)):
         H, n, _ = estimate(F[k - 1], F[k], model)       # H takes frame k - 1 to frame k
+
         # ------------------------------------------------------------ TODO 3.1 -----
+
         # A step is lost when H is None or n < min_inliers: record k - 1 in `lost`, None in `steps` and 0 in
         # `n_inliers`, and use `last` as its motion. Otherwise record H and n, and remember H in `last`.
         # Then append T_k = T_{k-1} M^-1 to T, where M is the step's motion: H, or `last` for a lost step.
-        raise NotImplementedError('TODO 3.1 in odometry.py, chain(): one step of the chain')
+        
+        if H is None or n < min_inliers:                # the step is lost
+            lost.append(k - 1)
+            steps.append(None)
+            n_inliers.append(0)
+            M = last                                    # assume the camera kept moving as in the last good step
+        else:                                           # the step is good
+            steps.append(H)
+            n_inliers.append(n)
+            last = H                                    # remember it for any later lost step
+            M = H
+        Tk = T[-1] @ np.linalg.inv(M)                   # T_k = T_{k-1} M^-1 (frame k -> frame k-1 -> frame 0)
+        T.append(Tk / Tk[2, 2])                         # keep the convention T[2, 2] = 1
+        
         # ------------------------------------------------------------ end TODO -----
     return T, steps, lost, n_inliers
