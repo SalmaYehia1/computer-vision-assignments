@@ -70,7 +70,13 @@ def measurement_rows(k, l, H, N, corners):
         # Write T_k(p) = T_l(H(p)) at p = (x, y) as two equations, one for each coordinate. Move everything
         # to one side, so that each reads row . z = 0, and write the coefficients into rx and ry, in the
         # columns of frames k and l.
-        raise NotImplementedError('TODO 4.2 in loop_closure.py, measurement_rows(): the coefficients')
+
+        # x equation:  a_k x - b_k y + tx_k  -  (a_l u - b_l v + tx_l) = 0
+        rx[4 * k:4 * k + 4] += [x, -y, 1, 0]                # frame k's (a, b, tx, ty)
+        rx[4 * l:4 * l + 4] += [-u, v, -1, 0]               # frame l's, with the opposite sign
+        # y equation:  b_k x + a_k y + ty_k  -  (b_l u + a_l v + ty_l) = 0
+        ry[4 * k:4 * k + 4] += [y, x, 0, 1]
+        ry[4 * l:4 * l + 4] += [-v, -u, 0, -1]
         # ------------------------------------------------------------ end TODO -----
     return rows
 
