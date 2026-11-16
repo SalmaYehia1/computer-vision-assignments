@@ -1,8 +1,3 @@
-"""Part 2: fitting transforms (Q2.1) and RANSAC (Q2.2).
-
-You fill in the blocks marked TODO. Everything else already runs.
-Check your work with:  python check.py 2.1   and   python check.py 2.2
-"""
 import numpy as np, cv2
 from utils import apply
 from features import match

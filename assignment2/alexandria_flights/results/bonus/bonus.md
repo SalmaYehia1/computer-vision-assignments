@@ -1,10 +1,14 @@
-| flight | frames | model | kappa | mean error (px) | final error (px) |
+| flight | variant | model | kappa | mean error (px) | final error (px) |
 |---|---|---|---|---|---|
-| loop | distorted | similarity | -0.1210 | 123 | 163 |
-| loop | distorted | homography | -0.1210 | 178 | 160 |
-| loop | undistorted | similarity | -0.1210 | 118 | 147 |
-| loop | undistorted | homography | -0.1210 | 20 | 18 |
-| lost_at_sea | distorted | similarity | 0.0360 | 192 | 321 |
-| lost_at_sea | distorted | homography | 0.0360 | 291 | 395 |
-| lost_at_sea | undistorted | similarity | 0.0360 | 252 | 466 |
-| lost_at_sea | undistorted | homography | 0.0360 | 298 | 390 |
+| loop | no fix | similarity | +0.0000 | 123 | 163 |
+| loop | no fix | homography | +0.0000 | 178 | 160 |
+| loop | own kappa | similarity | -0.1040 | 118 | 149 |
+| loop | own kappa | homography | -0.1040 | 27 | 23 |
+| loop | shared kappa | similarity | -0.0960 | 117 | 148 |
+| loop | shared kappa | homography | -0.0960 | 56 | 50 |
+| lost_at_sea | no fix | similarity | +0.0000 | 192 | 321 |
+| lost_at_sea | no fix | homography | +0.0000 | 291 | 395 |
+| lost_at_sea | own kappa | similarity | +0.0850 | 229 | 415 |
+| lost_at_sea | own kappa | homography | +0.0850 | 324 | 392 |
+| lost_at_sea | shared kappa | similarity | -0.0960 | 184 | 316 |
+| lost_at_sea | shared kappa | homography | -0.0960 | 534 | 437 |
