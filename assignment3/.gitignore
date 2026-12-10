@@ -1,0 +1,10 @@
+data/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+results/
+results_*/
+*.zip
+all_project*.txt
