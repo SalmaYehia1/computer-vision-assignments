@@ -50,7 +50,14 @@ def block_match_ssd(image_ref, image_other, *, reference_side="left",
         image_other, reference_side=reference_side, d_min=d_min, d_max=d_max,
         window_size=window_size, ref_valid=ref_valid, other_valid=other_valid):
         # STUDENT BEGIN 2.1
-        raise NotImplementedError("TODO 2.1: implement block_match_ssd; see its docstring and handout")
+        # STUDENT BEGIN 2.1
+        diff = image_ref.astype(np.float64) - aligned_other.astype(np.float64)
+        sq = np.nan_to_num(diff * diff, nan=0.0, posinf=0.0, neginf=0.0)
+        cost = box_sum(sq, window_size)
+        better = full_support & (cost < best_cost)
+        best_cost[better] = cost[better]
+        disparity[better] = d
+        # STUDENT END 2.1
         # STUDENT END 2.1
     return disparity, np.isfinite(best_cost)
 
@@ -87,6 +94,18 @@ def left_right_consistent(d_left, valid_left, d_right, valid_right, tolerance=1.
     u_left = np.broadcast_to(np.arange(d_left.shape[1], dtype=np.float64), d_left.shape)
 
     # STUDENT BEGIN 2.2
-    raise NotImplementedError("TODO 2.2: implement left_right_consistent; see its docstring and handout")
+    H, W = d_left.shape
+    ok = valid_left & np.isfinite(d_left) & (d_left >= 0)
+    u_right = np.where(ok, u_left - d_left, -1.0)
+    u_idx = np.rint(u_right).astype(np.int64)
+    in_bounds = ok & (u_idx >= 0) & (u_idx < W)
+    u_safe = np.where(in_bounds, u_idx, 0)
+    rows = np.broadcast_to(np.arange(H)[:, None], d_left.shape)
+    d_at_right = d_right[rows, u_safe]
+    valid_at_right = valid_right[rows, u_safe]
+    with np.errstate(invalid="ignore"):
+        agree = np.abs(d_left - d_at_right) <= tolerance
+    keep_left = (in_bounds & valid_at_right & np.isfinite(d_at_right)
+                 & (d_at_right >= 0) & agree)
     # STUDENT END 2.2
     return keep_left
