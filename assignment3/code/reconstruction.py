@@ -83,6 +83,12 @@ def camera_to_world(points_camera, T_world_from_rectified_left):
     T = rigid_transform(T_world_from_rectified_left)
 
     # STUDENT BEGIN 3.2
-    raise NotImplementedError("TODO 3.2: implement camera_to_world; see its docstring and handout")
+
+    R_wc = T[:3, :3]                     # camera axes expressed in the world
+    C_w = T[:3, 3]                       # camera center in the world
+    # X_w = R_wc X_c + C_w; points are rows, so the rotation is transposed
+    points_world = points_camera @ R_wc.T + C_w
+
     # STUDENT END 3.2
+
     return points_world
