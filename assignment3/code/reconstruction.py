@@ -38,8 +38,23 @@ def disparity_to_points(disparity, valid, K_rect, baseline_m):
         raise ValueError("baseline_m must be finite and positive")
 
     # STUDENT BEGIN 3.1
-    raise NotImplementedError("TODO 3.1: implement disparity_to_points; see its docstring and handout")
+
+    # Keep only pixels that can become a point. d=0 means infinite depth.
+    keep = valid & np.isfinite(disparity) & (disparity > 0)
+    v, u = np.nonzero(keep)              # row-major order; (v,u) = (row,column)
+    d = disparity[v, u].astype(np.float64)
+
+    fx, fy = K_rect[0, 0], K_rect[1, 1]
+    cx, cy = K_rect[0, 2], K_rect[1, 2]
+    Z = fx * baseline_m / d              # depth from disparity (meters)
+    X = (u - cx) * Z / fx                # undo the pinhole projection
+    Y = (v - cy) * Z / fy
+
+    points_camera = np.column_stack((X, Y, Z))
+    pixels = np.column_stack((u, v)).astype(np.int32)
+
     # STUDENT END 3.1
+    
     return points_camera, pixels
 
 
