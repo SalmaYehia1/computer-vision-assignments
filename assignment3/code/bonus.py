@@ -37,6 +37,15 @@ def zncc_cost(sum_l, sum_r, sum_l2, sum_r2, sum_lr, n, variance_epsilon=1e-10):
     n = float(n)
 
     # STUDENT BEGIN BONUS
-    raise NotImplementedError("Optional bonus: implement zncc_cost; see its docstring and handout")
+    energy_l = np.maximum(sum_l2 - sum_l * (sum_l / n), 0.0)
+    energy_r = np.maximum(sum_r2 - sum_r * (sum_r / n), 0.0)
+    threshold = n * variance_epsilon
+    valid = (energy_l > threshold) & (energy_r > threshold)
+    cost = np.full(sum_l.shape, np.inf, dtype=np.float64)
+
+    centered_cross = sum_lr[valid] - sum_l[valid] * (sum_r[valid] / n)
+    scale = np.sqrt(energy_l[valid]) * np.sqrt(energy_r[valid])
+    correlation = np.clip(centered_cross / scale, -1.0, 1.0)
+    cost[valid] = 1.0 - correlation
     # STUDENT END BONUS
     return cost, valid
