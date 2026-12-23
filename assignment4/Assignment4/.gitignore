@@ -1,1 +1,7 @@
-assignment4/Assignment4/data/coco_subset/images/
+data/coco_subset/images
+
+results/detections
+
+!results/figures
+
+*.pyc
