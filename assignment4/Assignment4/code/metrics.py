@@ -23,7 +23,11 @@ def precision_recall(correct, n_gt):
     """
     correct = np.asarray(correct, dtype=bool).reshape(-1)
     # STUDENT BEGIN 3.2
-    raise NotImplementedError("TODO 3.2: implement precision_recall. See its docstring and the handout.")
+    hits = np.cumsum(correct)                          # correct among the first k
+    k = np.arange(1, len(correct) + 1)                 # k = 1, 2, ..., K
+    precision = hits / k
+    recall = hits / n_gt
+    return precision.astype(np.float64), recall.astype(np.float64)
     # STUDENT END 3.2
 
 
@@ -50,7 +54,16 @@ def average_precision(precision, recall):
     recall = np.asarray(recall, dtype=np.float64).reshape(-1)
     levels = np.linspace(0.0, 1.0, 101)
     # STUDENT BEGIN 3.3
-    raise NotImplementedError("TODO 3.3: implement average_precision. See its docstring and the handout.")
+    if len(precision) == 0:
+        return 0.0
+    # Make precision non-increasing from the right: each value becomes the max of itself and everything after it.
+    precision = np.maximum.accumulate(precision[::-1])[::-1]
+    # First position whose recall >= each level (recall never decreases, so a binary search works).
+    pos = np.searchsorted(recall, levels, side="left")
+    q = np.zeros(len(levels))                          # 0 where the list never reaches that recall
+    reached = pos < len(precision)
+    q[reached] = precision[pos[reached]]
+    return float(q.mean())
     # STUDENT END 3.3
 
 
@@ -72,7 +85,10 @@ def mean_ap(ap_by_class, boxes_by_class):
         return 0.
     """
     # STUDENT BEGIN 3.4
-    raise NotImplementedError("TODO 3.4: implement mean_ap. See its docstring and the handout.")
+    scores = [ap_by_class.get(c, 0.0) for c, n in boxes_by_class.items() if n > 0]
+    if not scores:
+        return 0.0
+    return float(np.mean(scores))
     # STUDENT END 3.4
 
 
@@ -99,5 +115,6 @@ def ap_over_thresholds(map_at, thresholds=THRESHOLDS):
         Their mean: COCO's AP.
     """
     # STUDENT BEGIN 3.5
-    raise NotImplementedError("TODO 3.5: implement ap_over_thresholds. See its docstring and the handout.")
+    per_threshold = np.array([map_at(t) for t in thresholds], dtype=np.float64)
+    return per_threshold, float(per_threshold.mean())
     # STUDENT END 3.5
