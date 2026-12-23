@@ -1,0 +1,4 @@
+detector,median_seconds_per_image,mean_seconds_per_image,device,threads,images,processor,raw_boxes,torch
+Faster R-CNN,0.3018,0.3019,cuda,6,500,NVIDIA GeForce GTX 1050 Ti,112649,2.5.1
+RetinaNet,0.3197,0.3166,cuda,6,500,NVIDIA GeForce GTX 1050 Ti,510927,2.5.1
+SSDlite,0.0545,0.0587,cuda,6,500,NVIDIA GeForce GTX 1050 Ti,56053,2.5.1
