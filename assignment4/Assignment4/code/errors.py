@@ -32,5 +32,16 @@ def error_kind(box, own_boxes, other_boxes):
     own_boxes = np.asarray(own_boxes, dtype=np.float64).reshape(-1, 4)
     other_boxes = np.asarray(other_boxes, dtype=np.float64).reshape(-1, 4)
     # STUDENT BEGIN 4.1
-    raise NotImplementedError("TODO 4.1: implement error_kind. See its docstring and the handout.")
+    box = np.asarray(box, dtype=np.float64).reshape(4)
+    # Best overlap with each group; no boxes means no overlap (0).
+    best_own = iou(box, own_boxes).max() if len(own_boxes) else 0.0
+    best_other = iou(box, other_boxes).max() if len(other_boxes) else 0.0
+
+    if best_own > 0.5:
+        return "duplicate"    # good box on a true object, but a more confident detection already took it
+    if best_own > 0.1:
+        return "loc"          # right class, badly placed
+    if best_other > 0.1:
+        return "confused"     # sits on an object of another class
+    return "background"       # no object overlaps it by more than 0.1
     # STUDENT END 4.1
